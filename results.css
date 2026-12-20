@@ -1,0 +1,42 @@
+#finale{
+ --shine:#ffda46;--wash:#774923;
+ padding:0;border:1px solid #ffffff42;border-radius:26px;
+ width:min(408px,92vw);max-width:none;max-height:94dvh;
+ color:#fff;background:#17172d;box-shadow:0 26px 110px #000b,0 0 48px color-mix(in srgb,var(--shine) 12%,transparent);
+ text-align:center;overscroll-behavior:contain;
+}
+#finale[data-kind=loss]{--shine:#ff99ba;--wash:#622250}
+#finale[data-kind=time]{--shine:#7fffe4;--wash:#105666}
+#finale[data-kind=draw]{--shine:#b3c3ff;--wash:#313e89}
+#finale::backdrop{background:#050619ac;backdrop-filter:blur(5px)}
+.finishCard{padding:26px 24px 25px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 94% 62% at 50% 23%,var(--wash),transparent 96%),linear-gradient(160deg,#242443,#111120)}
+.skyBurst{position:absolute;top:-124px;left:calc(50% - 245px);width:490px;height:490px;z-index:-1;background:repeating-conic-gradient(#ffffff14 0deg 10deg,transparent 10deg 23deg);mask-image:radial-gradient(closest-side,#000,transparent);animation:spinburst 50s linear infinite}
+#review{position:absolute;right:11px;top:10px;background:#15152c75;border:1px solid #ffffff26;width:37px;height:37px;border-radius:50%;color:#fff;font:24px Arial}
+#finishGame{font:bold 12px var(--mono);color:var(--shine);letter-spacing:2px;text-transform:uppercase;margin-inline:26px}
+#award{display:block;margin:12px auto 6px;width:232px;max-width:90%;height:auto;filter:drop-shadow(0 8px 0 #160c343b)}
+#finishTitle{color:var(--shine);font:italic 1000 clamp(25px,7vw,36px)/1.04 "Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:-1.3px;text-shadow:0 4px #0e0a23;overflow-wrap:anywhere;text-wrap:balance}
+#finishDetail{font:500 16px/1.45 var(--sans);color:#f3efff;text-wrap:balance;margin:13px auto 0}
+#finishStats{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:18px}
+#finishStats:empty{display:none}
+#finishStats span{font:bold 12px var(--mono);letter-spacing:.4px;text-transform:uppercase;background:#0b0b20a6;border:1px solid #ffffff1c;border-radius:9px;padding:9px 12px;color:#e1e5ff}
+#finishStats .record{background:#ffdc4220;border-color:#ffdb446e;color:#ffe071}
+#finishButtons{display:flex;gap:10px;margin-top:24px}
+#finishButtons button{font-size:15px;font-weight:800;height:50px;border-radius:12px;flex:1;border:1px solid #ffffff26;background:#2c2d49;display:flex;align-items:center;justify-content:center;gap:8px}
+#finishButtons #again{background:#ffda46;color:#19172d;border:0;box-shadow:0 4px #ce842c;flex:1.32}
+#finishButtons button:active{transform:translateY(2px)}
+#finale button:focus-visible{outline:2px solid white;outline-offset:4px}
+.sprinkles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sprinkles i{position:absolute;top:-20px;width:6px;height:11px;border-radius:2px;animation:sprinkle 1.8s ease-in both}
+#finale[data-kind=loss] .sprinkles i{width:4px;height:4px}
+#finale[open]{animation:arrive .38s cubic-bezier(.2,.9,.24,1.22)}
+#finale[open] #award{animation:medal .57s .04s cubic-bezier(.2,.9,.24,1.27) both}
+@keyframes arrive{from{opacity:0;transform:translateY(24px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes medal{from{opacity:0;transform:translateY(-20px) scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes sprinkle{0%{transform:translateY(0) rotate(0)}70%{opacity:.87}100%{transform:translate(var(--drift),400px) rotate(580deg);opacity:0}}
+@keyframes spinburst{to{transform:rotate(360deg)}}
+@media(max-width:370px),(max-height:520px){
+ .finishCard{padding:20px 14px}#finishButtons button{font-size:14px}
+ #award{height:96px}#finishDetail{font-size:14px}
+}
+@media(max-height:440px){#award{height:65px;margin:5px auto}#finishTitle{font-size:23px}#finishButtons,#finishStats{margin-top:10px}#finishDetail{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){#finale[open],#finale[open] #award,#finale .skyBurst{animation:none}.sprinkles{display:none}}
