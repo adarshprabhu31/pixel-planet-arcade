@@ -10,13 +10,7 @@ function cabinet(w, h, step, paint, move, delay = 1000 / 60) {
     bank = 0;
   const held = new Set();
   function draw() {
-    const g = c.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, hues[current] + "68");
-    g.addColorStop(1, "#0b0e22");
-    c.fillStyle = "#0c1025";
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
+    worlds.paint(c, current, w, h);
     paint(c, brush(c));
   }
   function stop(message, kind = "loss") {
@@ -27,7 +21,7 @@ function cabinet(w, h, step, paint, move, delay = 1000 / 60) {
   }
   function loop(now) {
     if (!active) return;
-    bank += Math.min(85, now - last);
+    bank += pace * Math.min(85, now - last);
     last = now;
     while (bank >= delay && active) {
       bank -= delay;
@@ -172,7 +166,7 @@ function snake() {
         24,
         24,
         0,
-        i % 2 ? "#14483f" : "#124238",
+        i % 2 ? "#0a433be6" : "#082d30ce",
       );
     for (let i = body.length - 1; i >= 0; i--) {
       let n = body[i],
@@ -183,7 +177,7 @@ function snake() {
           a = (k % 15) * 24 + 12,
           b = Math.floor(k / 15) * 24 + 12;
         if (Math.hypot(a - x, b - y) < 25) path([x, y, a, b], "#98e94c", 18);
-        dot(x, y, 9, "#98e94c");
+        dot(x, y, 9, i % 2 ? "#88dd49" : "#aaff58");
         dot(x - 2, y - 3, 3, "#c7ff75");
       } else
         stamp(
@@ -227,10 +221,14 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 function asteroid() {
   let t = 0,
     x = 260,
+    shield = 1,
+    immune = 0,
     rocks = [];
   function step(keys, stop) {
     t++;
     x = clamp(x + 5 * (keys.has("Right") - keys.has("Left")), 17, 503);
+    if (immune > 0) immune--;
+    if (t % 900 === 0) shield = 1;
     if (t % 33 === 1)
       rocks.push({
         x: 20 + rng(480),
@@ -240,7 +238,13 @@ function asteroid() {
       });
     for (let r of rocks) {
       r.y += r.v;
-      if (Math.hypot(x - r.x, 249 - r.y) < r.r + 10) {
+      if (!immune && Math.hypot(x - r.x, 249 - r.y) < r.r + 10) {
+        if (shield) {
+          shield = 0;
+          immune = 90;
+          arcadeAudio.effect("miss");
+          continue;
+        }
         stop("An asteroid clipped your ship.");
         return;
       }
@@ -250,18 +254,28 @@ function asteroid() {
     if (t % 6 === 0) score("DISTANCE " + t / 6 + " m");
   }
   function paint(c, d) {
-    d.dot(410, 50, 82, "#b480ff22");
-    d.dot(400, 40, 78, "#1d1749");
+    if (shield || immune) {
+      c.strokeStyle = shield ? mint : rose;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(x, 249, 28, 0, Math.PI * 2);
+      c.stroke();
+    }
+    d.tile(12, 282, 100, 6, 3, ink);
+    d.tile(12, 282, shield ? 100 : (t % 900) / 9, 6, 3, mint);
     sky(d, t);
     for (let r of rocks) d.stamp(r.x, r.y, t / 60, 1, () => d.rock(r.r));
     d.stamp(x, 249, 0, 0.9, d.ship);
   }
+  say("Your shield absorbs one hit and recharges every 150 m.");
   score("DISTANCE 0 m");
   cabinet(520, 300, step, paint, (d, v) => {
     if (d === "pointer") x = clamp(v, 17, 503);
   });
 }
 function paddleGame(vertical) {
+  let balls = 3,
+    rally = 0;
   let p = vertical ? 121 : 215,
     cpu = 121,
     x = 260,
@@ -279,7 +293,7 @@ function paddleGame(vertical) {
     score(
       vertical
         ? "YOU " + points + " · CPU " + opponent
-        : "BRICKS " + points + " / 32",
+        : "BRICKS " + points + " / 32 · " + balls + " balls",
     );
   }
   function step(keys, stop) {
@@ -308,12 +322,14 @@ function paddleGame(vertical) {
         (x <= 30 && x >= 20 && vx < 0 && y >= p - 5 && y <= p + 63) ||
         (x >= 490 && x <= 500 && vx > 0 && y >= cpu - 5 && y <= cpu + 63)
       ) {
+        rally++;
         arcadeAudio.effect("paddle", vx > 0);
         vy = clamp(vy * 0.4 + (y - (vx < 0 ? p : cpu) - 29) * 0.14, -5, 5);
         vx = -Math.sign(vx) * Math.min(7, Math.abs(vx) + 0.2);
       }
       if (x < 0 || x > 520) {
         arcadeAudio.effect(x < 0 ? "miss" : "collect");
+        rally = 0;
         if (x < 0) opponent++;
         else points++;
         update();
@@ -357,12 +373,25 @@ function paddleGame(vertical) {
           if (points === 32) stop("All 32 bricks cleared!", "win");
           break;
         }
-      if (y > 308) stop("The ball slipped past your paddle.");
+      if (y > 308) {
+        if (--balls === 0) stop("The last ball slipped past your paddle.");
+        else {
+          arcadeAudio.effect("miss");
+          x = 260;
+          y = 190;
+          vx = rng(2) ? 3 : -3;
+          vy = -3;
+          update();
+        }
+      }
     }
   }
   function paint(c, d) {
     sky(d, 0);
     if (vertical) {
+      d.label(points, 196, 103, 62, "#4affcb44");
+      d.label(opponent, 324, 103, 62, "#ff668844");
+      if (rally >= 2) d.label("RALLY " + rally, 260, 256, 15, white);
       for (let i = 0; i < 300; i += 17) d.tile(259, i, 2, 10, 1, "#ffffff55");
       d.tile(14, p, 10, 58, 5, mint);
       d.tile(496, cpu, 10, 58, 5, rose);
@@ -378,6 +407,7 @@ function paddleGame(vertical) {
     }
     for (let i = 4; i > 0; i--)
       d.dot(x - i * vx, y - i * vy, 6 - i, "#ffffff44");
+    d.dot(x, y, 13, "#ffdd7744");
     d.dot(x, y, 6, white);
   }
   update();
@@ -396,9 +426,10 @@ function flappy() {
     t++;
     v += 0.235;
     y += v;
-    if (t % 101 === 0) gates.push({ x: 540, y: 37 + rng(119) });
+    if (t % 101 === 0)
+      gates.push({ x: 540, y: clamp(gates.at(-1).y + rng(131) - 65, 32, 160) });
     for (let g of gates) {
-      g.x -= 2.2;
+      g.x -= 2.2 + Math.min(0.55, pts * 0.035);
       if (g.x < 132 && g.x + 42 > 108 && (y < g.y + 12 || y > g.y + 96))
         stop("You clipped a gate. Aim for the middle of the gap.");
       if (!g.passed && g.x + 42 <= 108) {

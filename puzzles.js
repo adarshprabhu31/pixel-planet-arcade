@@ -8,6 +8,7 @@ function sprite(draw) {
   return el;
 }
 function memory() {
+  let peeking = false;
   let cards = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((n) => [n, n]),
     pair = [],
     turns = 0,
@@ -32,7 +33,7 @@ function memory() {
     card.className = "tile";
     card.textContent = "✦";
     card.onclick = () => {
-      if (pair.length === 2 || card.disabled) return;
+      if (peeking || pair.length === 2 || card.disabled) return;
       card.disabled = true;
       card.classList.add("revealed");
       card.replaceChildren(sprite(icons[i]));
@@ -61,6 +62,25 @@ function memory() {
   }
   score("PAIRS 0/8");
   btn("Shuffle", () => openGame(current), true);
+  const peek = btn("Peek once", () => {
+    if (pair.length || found === 8) return;
+    peek.disabled = peeking = true;
+    const hidden = [...stage.querySelectorAll(".memory button")].filter(
+      (el, i) => {
+        if (el.disabled) return false;
+        el.replaceChildren(sprite(icons[cards[i]]));
+        el.classList.add("revealed");
+        return true;
+      },
+    );
+    later(() => {
+      hidden.forEach((el) => {
+        el.textContent = "✦";
+        el.classList.remove("revealed");
+      });
+      peeking = false;
+    }, 1300);
+  });
 }
 function sequence(count) {
   let seq = [],

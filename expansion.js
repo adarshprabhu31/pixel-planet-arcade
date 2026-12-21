@@ -11,7 +11,12 @@ const additions = [
     "Drag the basket to catch stars. Avoid meteors.",
     "#923abe",
   ],
-  ["Moon Runner", "Arcade", "Tap to jump over crystals.", "#de5262"],
+  [
+    "Moon Runner",
+    "Arcade",
+    "Tap to jump over crystals. Tap again for a double jump.",
+    "#de5262",
+  ],
   [
     "Bubble Bay",
     "Quick play",
@@ -244,9 +249,22 @@ function expansion(id) {
     area.querySelectorAll("button").forEach((b) => (b.disabled = true));
   }
   const colors = [rose, gold, mint, blue, violet];
+  const history = [];
+  function undo(restore) {
+    btn("Undo", () => {
+      if (done || !history.length) return;
+      restore(history.pop());
+      arcadeAudio.effect("switch");
+    });
+  }
   if (id === 29) {
+    undo((i) => {
+      flip(i);
+      status(--moves + " moves");
+    });
     const cells = board(5, 25, (i) => {
       arcadeAudio.effect("switch");
+      history.push(i);
       flip(i);
       status(++moves + " moves");
       if (!on.size) finish("All lights out in " + moves + " moves!");
@@ -278,6 +296,7 @@ function expansion(id) {
     } while (solved());
     const cells = board(3, 9, (i) => {
       if (!nearby(nums.indexOf(0), 3).includes(i)) return;
+      history.push(nums.indexOf(0));
       shift(i);
       draw();
       status(++moves + " moves");
@@ -285,12 +304,23 @@ function expansion(id) {
     });
     function draw() {
       cells.forEach((b, i) => {
+        b.classList.toggle("placed", nums[i] === i + 1);
         b.textContent = nums[i] || "";
         b.classList.toggle("sun", !!nums[i]);
       });
     }
     draw();
+    undo((i) => {
+      shift(i);
+      draw();
+      status(--moves + " moves");
+    });
   } else if (id === 31) {
+    undo((previous) => {
+      a = previous;
+      moves++;
+      draw();
+    });
     let a = list(49).map(() => rng(5)),
       moves = 16;
     const cells = board(7, 49, (i) => flood(a[i])),
@@ -306,6 +336,7 @@ function expansion(id) {
     function flood(k) {
       const old = a[0];
       if (old === k) return;
+      history.push(a.slice());
       arcadeAudio.effect("pad", k);
       let q = [0];
       while (q.length) {
@@ -519,18 +550,18 @@ function expansion(id) {
     display();
   } else if (id === 36) {
     const queens = new Set();
+    const attacked = (i) =>
+      [...queens].some((j) => {
+        let x = (i % 6) - (j % 6),
+          y = Math.floor(i / 6) - Math.floor(j / 6);
+        return !x || !y || Math.abs(x) === Math.abs(y);
+      });
     const cells = board(6, 36, (i) => {
       if (queens.delete(i)) {
         cells[i].textContent = "";
         say("");
       } else {
-        if (
-          [...queens].some((j) => {
-            let x = (i % 6) - (j % 6),
-              y = Math.floor(i / 6) - Math.floor(j / 6);
-            return !x || !y || Math.abs(x) === Math.abs(y);
-          })
-        ) {
+        if (attacked(i)) {
           say("A queen attacks this square.");
           return;
         }
@@ -538,6 +569,9 @@ function expansion(id) {
         cells[i].textContent = "♛";
         say("");
       }
+      cells.forEach((cell, i) =>
+        cell.classList.toggle("threat", !queens.has(i) && attacked(i)),
+      );
       status(queens.size + " / 6 queens");
       if (queens.size === 6) finish("All six queens are safe!");
     });
@@ -727,7 +761,9 @@ function party(
     const gems = title(""),
       buttons = row();
     function draw() {
-      gems.textContent = "◆".repeat(n);
+      gems.replaceChildren(
+        ...list(n).map((i) => sprite((d) => d.gem(colors[i % 5]))),
+      );
       status(n + " crystals left");
     }
     for (let k of [1, 2, 3])
@@ -981,6 +1017,7 @@ function party(
       panel.textContent = "Make " + target;
       cells.forEach((b, i) => {
         b.className = "";
+        b.classList.toggle("placed", nums[i] === i + 1);
         b.textContent = nums[i];
       });
     }

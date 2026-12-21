@@ -12,11 +12,20 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Pixel Planet Arcade · 50 free games" />
-    <meta property="og:description" content="Race past the sunset, dodge asteroids or challenge a friend. Play instantly on your phone or desktop." />
-    <meta property="og:image" content="https://adarshprabhu31.github.io/pixel-planet-arcade/planet.png" />
+    <meta
+      property="og:description"
+      content="Race past the sunset, dodge asteroids or challenge a friend. Play instantly on your phone or desktop."
+    />
+    <meta
+      property="og:image"
+      content="https://adarshprabhu31.github.io/pixel-planet-arcade/planet.png"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Pixel Planet Arcade at sunset with a pixel-art sports car" />
+    <meta
+      property="og:image:alt"
+      content="Pixel Planet Arcade at sunset with a pixel-art sports car"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,6 +36,7 @@
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="arcade.css" />
     <link rel="stylesheet" href="results.css" />
+    <link rel="stylesheet" href="worlds.css" />
     <link rel="stylesheet" href="rush.css" />
   </head>
   <body>
@@ -339,6 +349,7 @@
     </script>
     <script src="art.js"></script>
     <script src="illustrations.js"></script>
+    <script src="worlds.js"></script>
     <script src="action.js"></script>
     <script src="puzzles.js"></script>
     <script src="gallery.js"></script>
@@ -427,9 +438,13 @@
         controls(id);
         decorate(id);
         touchKeys(id);
+        if (id !== 20) setupWorld(id);
       }
       function closeGame() {
-        if (location.protocol.startsWith("http") && location.hash.startsWith("#play/")) {
+        if (
+          location.protocol.startsWith("http") &&
+          location.hash.startsWith("#play/")
+        ) {
           history.replaceState(null, "", location.pathname + location.search);
         }
         $("main").inert = $("header").inert = false;
@@ -462,6 +477,7 @@
       }
       function score(s) {
         let n = Number(s.match(/\d+/)?.[0]);
+        if (current !== 20) missionProgress(n);
         if (![11, 15].includes(current) && n > (profile.best[current] || 0)) {
           profile.best[current] = n;
           save();
@@ -545,6 +561,7 @@
         }
       }
       function merge() {
+        let historyMoves = [];
         let celebrated = false;
         let a = Array(16).fill(0),
           pts = 0;
@@ -568,7 +585,8 @@
         }
         function move(d) {
           let changed = false;
-          const oldPoints = pts;
+          const oldPoints = pts,
+            oldTiles = a.slice();
           for (let line = 0; line < 4; line++) {
             let ids = Array.from({ length: 4 }, (_, j) =>
                 d === 0
@@ -593,6 +611,8 @@
             });
           }
           if (changed) {
+            historyMoves.push([oldTiles, oldPoints]);
+            if (historyMoves.length > 30) historyMoves.shift();
             arcadeAudio.reset();
             put();
             arcadeAudio.effect(pts > oldPoints ? "collect" : "wind");
@@ -616,6 +636,13 @@
               "loss",
             );
         }
+        btn("Undo", () => {
+          if (historyMoves.length) {
+            [a, pts] = historyMoves.pop();
+            draw();
+            say("");
+          }
+        });
         function moveTest(b, d) {
           for (let l = 0; l < 4; l++) {
             let ids = Array.from({ length: 4 }, (_, j) =>
@@ -652,6 +679,7 @@
           () => {
             a = Array(16).fill(0);
             celebrated = false;
+            historyMoves = [];
             pts = 0;
             say("");
             put();
@@ -733,6 +761,7 @@
         const b = stage.querySelector("button");
         b.onclick = () => {
           if (mode === 0) {
+            say("");
             mode = 1;
             b.textContent = "Wait for green…";
             b.style.background = "#423042";
@@ -897,6 +926,11 @@
             (b) =>
               (b.onclick = () => {
                 arcadeAudio.effect(+b.dataset.v === ans ? "correct" : "miss");
+                say(
+                  +b.dataset.v === ans
+                    ? "Correct!"
+                    : x + " " + sign + " " + y + " = " + ans,
+                );
                 if (+b.dataset.v === ans) n++;
                 else n = Math.max(0, n - 1);
                 score(`CORRECT ${n} · ${left}s`);
@@ -1016,7 +1050,7 @@
           mineset = new Set();
           while (mineset.size < n) {
             let i = rng(w * h);
-            if (i !== safe) mineset.add(i);
+            if (i !== safe && !around(safe).includes(i)) mineset.add(i);
           }
           first = false;
         }
@@ -1110,6 +1144,8 @@
         );
       }
       function guess() {
+        let low = 1,
+          high = 100;
         let n = 1 + rng(100),
           tries = 0;
         stage.innerHTML =
@@ -1132,7 +1168,9 @@
             score("FOUND ✦");
           } else {
             arcadeAudio.effect("tile", v < n ? 4 : 0);
-            say(v < n ? "Higher ⬆" : "Lower ⬇");
+            if (v < n) low = Math.max(low, v + 1);
+            else high = Math.min(high, v - 1);
+            say((v < n ? "Higher" : "Lower") + " · " + low + " to " + high);
             score(`${tries} ${tries === 1 ? "GUESS" : "GUESSES"}`);
             input.select();
           }
@@ -1145,6 +1183,8 @@
           "New number",
           () => {
             n = 1 + rng(100);
+            low = 1;
+            high = 100;
             tries = 0;
             say("");
             score("");
@@ -1182,6 +1222,7 @@
           const match =
             v === (stage.querySelector(".big-text").textContent === ink);
           arcadeAudio.effect(match ? "correct" : "miss");
+          say(match ? "Correct!" : "The ink was " + ink.toLowerCase() + ".");
           if (match) pts++;
           else pts = Math.max(0, pts - 1);
           draw();
@@ -1287,7 +1328,7 @@
         return games[id][0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
       }
       function followGameLink() {
-        const id = order.find(i => location.hash === "#play/" + gameSlug(i));
+        const id = order.find((i) => location.hash === "#play/" + gameSlug(i));
         if (id !== undefined) openGame(id);
         else if (overlay.classList.contains("open")) closeGame();
       }

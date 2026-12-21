@@ -4,6 +4,7 @@ function motion(id) {
   c.scale(2, 2);
   const d = brush(c),
     { tile, dot, star, stamp, ship, rock, gem, label, path } = d;
+  let airJump = false;
   let active = false,
     done = false,
     t = 0,
@@ -114,6 +115,11 @@ function motion(id) {
         b = Math.min(x + width, left + width);
       if (a >= b) end("Missed the tower");
       else {
+        if (Math.abs(x - left) < 5) {
+          say("Perfect landing!");
+          width = Math.min(118, width + 6);
+          left = Math.min(left, 360 - width);
+        } else say("");
         width = Math.abs(x - left) < 5 ? width : b - a;
         left = Math.abs(x - left) < 5 ? left : a;
         stack.push([left, width]);
@@ -124,8 +130,9 @@ function motion(id) {
       }
     }
     if (id === 22) x = clamp(px, 34, 326);
-    if (id === 23 && y === 213) {
+    if (id === 23 && (y === 213 || !airJump)) {
       arcadeAudio.effect("jump");
+      if (y !== 213) airJump = true;
       v = -10.6;
     }
     if (id === 24) {
@@ -133,7 +140,18 @@ function motion(id) {
         (o) => Math.hypot(px - o.x, py - o.y) <= o.r + 5,
       );
       if (i >= 0) {
+        const popped = objects[i];
+        for (const near of objects)
+          if (
+            near !== popped &&
+            near.k === popped.k &&
+            Math.hypot(near.x - popped.x, near.y - popped.y) < 110
+          ) {
+            near.linked = true;
+            hit();
+          }
         objects.splice(i, 1);
+        objects = objects.filter((o) => !o.linked);
         hit();
       }
     }
@@ -147,6 +165,13 @@ function motion(id) {
     if (id === 26) {
       let [a, b] = aim();
       mark = [a, b, t];
+      say(
+        "Shot " +
+          (6 - shots) +
+          "  ·  " +
+          Math.max(0, 10 - Math.floor(Math.hypot(a - 180, b - 150) / 10)) +
+          " points",
+      );
       shots--;
       hit(Math.max(0, 10 - Math.floor(Math.hypot(a - 180, b - 150) / 10)));
       if (!shots) end("Five shots complete");
@@ -194,6 +219,7 @@ function motion(id) {
         y += v;
         if (y >= 213) {
           y = 213;
+          airJump = false;
           v = 0;
         }
         if (t % 80 === 1) objects.push({ x: 380, h: 28 + rng(26) });
@@ -247,20 +273,8 @@ function motion(id) {
     }
   }
   function draw() {
-    const g = c.createLinearGradient(0, 0, 0, 300);
-    g.addColorStop(0, ink);
-    g.addColorStop(1, hues[id]);
-    tile(0, 0, 360, 300, 0, g);
-    sky(d, t * 0.2);
-    if (id === 21 || id === 23) {
-      dot(276, 65, 36, "#ffeca6");
-      for (let i = 0; i < 15; i++) {
-        let base = 140 + ((i * 43) % 88);
-        tile(i * 26, base, 24, 300 - base, 0, "#18163788");
-        for (let j = 0; j < 4; j++)
-          tile(i * 26 + 5, base + 8 + j * 14, 5, 6, 1, "#ffb77178");
-      }
-    }
+    worlds.paint(c, id, 360, 300);
+    if (id !== 24) sky(d, t * 0.2);
     switch (id) {
       case 21:
         tile(0, 271, 360, 30, 0, ink);
@@ -268,6 +282,8 @@ function motion(id) {
           let top = 252 - i * 20;
           tile(a, top, w, 19, 4, shades[(i + points + 1 - stack.length) % 5]);
           tile(a, top, w, 4, 2, "#ffffff66");
+          for (let j = 6; j < w - 5; j += 12)
+            tile(a + j, top + 7, 6, 8, 1, "#25194366");
         });
         break;
       case 22:
@@ -282,6 +298,13 @@ function motion(id) {
         break;
       case 23:
         tile(0, 228, 360, 72, 0, ink);
+        d.label(
+          airJump ? "LAND TO REFILL" : "DOUBLE JUMP",
+          180,
+          275,
+          13,
+          airJump ? violet : mint,
+        );
         tile(0, 228, 360, 5, 1, mint);
         for (let i = 0; i < 10; i++)
           tile(i * 45 - ((t * 4) % 45), 244, 22, 4, 2, violet);
@@ -300,7 +323,14 @@ function motion(id) {
         break;
       case 25:
         dot(180, 150, 101, violet);
-        dot(180, 150, 94, ink);
+        dot(180, 150, 94, "#080932bb");
+        for (let i = 0; i < 48; i++)
+          dot(
+            180 + 84 * Math.cos((i * Math.PI) / 24),
+            150 + 84 * Math.sin((i * Math.PI) / 24),
+            i % 4 ? 1 : 2,
+            "#b89fee",
+          );
         c.beginPath();
         c.arc(180, 150, 97, target - 0.36, target + 0.36);
         c.strokeStyle = gold;
@@ -324,6 +354,8 @@ function motion(id) {
           let h = gap(i - 68 + t * 1.7);
           tile(i, 0, 4, h - 73, 0, "#602745");
           tile(i, h + 73, 4, 300, 0, "#432048");
+          tile(i, h + 94 + 6 * Math.sin(i / 8 + t / 6), 4, 15, 0, "#f4636144");
+          tile(i, h - 110, 4, 19, 0, "#ed9b4644");
           tile(i, h - 77, 4, 5, 0, gold);
           tile(i, h + 73, 4, 5, 0, rose);
         }
@@ -335,13 +367,14 @@ function motion(id) {
             gem(shades[o.k]);
             label(o.k ? "B" : "A", 0, 0, 14, ink);
           });
+        path([180, 0, 180, 250], shades[guard] + "55", 3);
         tile(119, 249, 122, 30, 12, shades[guard]);
         label(guard ? "B" : "A", 180, 264, 20, ink);
     }
   }
   function loop(now) {
     if (!active) return;
-    bank += Math.min(80, now - previous);
+    bank += pace * Math.min(80, now - previous);
     previous = now;
     while (active && bank >= 1000 / 60) {
       step();
