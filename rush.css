@@ -1,0 +1,160 @@
+/* Sunset Rush uses a single responsive race cabinet. */
+.modal.racing {
+  --dash:#ffda46;
+  width:min(100%, 980px, calc(150dvh - 269px));
+  background:#11111f;
+  border-color:#3a354e;
+  border-radius:22px;
+  box-shadow:0 22px 110px #000b;
+}
+.racing .modal-head{
+ padding:13px 19px;border:0;
+}
+.racing .modal-title{
+ font:italic 1000 24px/1 "Arial Black",Arial,sans-serif;
+ color:#fff;letter-spacing:-1.25px;gap:5px;text-transform:uppercase;
+}
+.racing .modal-title:before{
+ width:30px;height:19px;margin-right:5px;border-radius:0;box-shadow:none;
+ transform:skewX(-18deg);
+ background:linear-gradient(90deg,#ff5262 0 19%,transparent 19% 31%,#ff8a44 31% 56%,transparent 56% 68%,#ffda46 68%);
+}
+.racing .modal-head .soundSwitch,.racing .modal-close{
+ background:#201e31;border:1px solid #36354a;width:37px;height:37px;
+}
+.racing .game-shell{padding:0 14px 14px;min-height:0}
+.racing .game-top,.racing .result{display:none}
+.racing #stage{border:none;padding:0;min-height:0;background:#151125;overflow:hidden;border-radius:12px}
+.rush-view{
+ position:relative;isolation:isolate;width:100%;overflow:hidden;container-type:inline-size;
+ font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;
+}
+.racing #stage .canvas{
+ display:block;image-rendering:pixelated;width:100%!important;max-width:none;
+ height:auto;max-height:none;border-radius:0;touch-action:none;
+}
+.rush-view:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(#0b061cca 0%,transparent 24%,transparent 82%,#0c071769);
+}
+.rush-view[data-boost=true]:after{box-shadow:inset 0 0 36px #10dbffa6}
+.rush-hud,.rush-message,.rush-pause,.rush-speed{
+ pointer-events:none;position:absolute;z-index:2;
+}
+.rush-hud{
+ left:3%;right:3%;top:4%;
+ display:grid;grid-template-columns:1fr 39% 1fr;align-items:start;
+ text-shadow:1px 2px #160e37;
+}
+.rush-score{text-align:left}
+.rush-score small,.rush-track strong,.rush-track span,.rush-speed{
+ font:bold clamp(10px,1.45cqw,15px)/1.1 var(--mono);letter-spacing:.7px;text-transform:uppercase;
+}
+.rush-score small{display:block;color:#ffdf70;letter-spacing:1.6px}
+.rush-score b,.rush-speed b{
+ font:italic 1000 clamp(20px,3.5cqw,39px)/1 "Arial Black",Arial,sans-serif;
+ color:#fff;letter-spacing:-1px;
+}
+.rush-track{align-self:center}
+.rush-track>div:first-child{display:flex;align-items:center;justify-content:space-between}
+.rush-track strong{color:white;letter-spacing:1px}
+.rush-track span{color:#fff4d8}
+.rush-meter{position:relative;height:7px;margin-top:8px;background:#190f32cc;border-radius:2px;box-shadow:0 0 0 1px #ffffff45}
+.rush-meter i{display:block;width:100%;height:100%;background:var(--dash);transform-origin:left}
+.rush-meter:before,.rush-meter:after{content:"";position:absolute;top:-2px;left:33.3%;height:11px;width:2px;background:#fff9}
+.rush-meter:after{left:66.6%}
+.rush-health{display:flex;gap:.65cqw;justify-content:end;padding-top:.65cqw}
+.rush-health svg{width:clamp(17px,3.35cqw,34px);color:#ff4765;filter:drop-shadow(1px 2px 0 #3b0a2e)}
+.rush-health .lost{color:#29213e}
+.rush-speed{bottom:3%;left:3%;color:var(--dash);text-shadow:1px 2px #120f25;display:flex;align-items:baseline;gap:6px}
+.rush-speed b{font-size:clamp(20px,4.3cqw,44px)}
+.rush-message{
+ left:50%;top:17%;transform:translateX(-50%);white-space:nowrap;
+ background:#120e2ada;color:#fff19c;
+ border-radius:7px;font-weight:800;
+ font-size:clamp(11px,2cqw,20px);padding:.4em .8em;
+}
+.rush-message:empty,.rush-pause{display:none}
+.rush-view[data-state=paused] .rush-pause{
+ display:grid;place-items:center;inset:0;background:#0b091b95;
+ color:var(--dash);font:italic 1000 7cqw "Arial Black",Arial,sans-serif;
+ letter-spacing:-.04em;text-shadow:0 4px #b63356;text-transform:uppercase
+}
+.racing .actions{
+ display:grid;grid-template-columns:1fr 1fr 2.15fr 1.8fr .94fr;
+ gap:10px;max-width:690px;margin:16px auto 0;
+}
+.racing .actions button{
+ display:flex;align-items:center;justify-content:center;
+ height:49px;position:relative;padding:0;gap:7px;
+ border:1px solid #413f55;border-radius:11px;
+ box-shadow:inset 0 -3px #0e0c2238;
+ font-size:16px;font-weight:800;touch-action:manipulation;
+}
+.racing .actions .primary{
+ color:#151323;background:var(--dash);border-color:var(--dash);
+}
+.racing .actions .primary:hover{color:#151323}
+.racing:has([data-state=ready]) .primary:before{content:"▶";font-size:13px}
+.racing:has([data-state=running]) .primary:before{content:"";height:13px;width:10px;background:linear-gradient(90deg,#1c1830 38%,transparent 38% 62%,#1c1830 62%)}
+.racing .actions button:nth-child(2) svg{transform:rotate(180deg)}
+#rushNitro{background:#14283b;color:#7cbbd7;border-color:#295069}
+#rushNitro.charged{color:#76fbff;background:#123247;border-color:#32b8d4}
+#rushNitro i{
+ position:absolute;bottom:5px;left:13%;right:13%;height:3px;
+ background:linear-gradient(90deg,#68faff var(--charge),#426278 var(--charge));
+}
+.rush-guide{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:14px auto 0;max-width:690px;color:#c3c0db;font-size:13px;
+}
+.rush-guide kbd{background:#242238;border:1px solid #413b5d;border-radius:4px;font:12px var(--mono);color:#fff;padding:1px 5px}
+.rush-mobile{display:none}
+.rush-best{font:bold 13px var(--mono);color:#fce276;text-transform:uppercase}
+@media(max-width:680px),(pointer:coarse){
+ .rush-mobile{display:block}.rush-desktop{display:none}
+}
+@media(max-width:680px) and (orientation:portrait){
+ .modal.racing{width:100%;border-radius:17px}
+ .racing .modal-head{padding:10px 11px}
+ .racing .game-shell{padding:0 6px 12px}
+ .racing .modal-title{font-size:clamp(17px,5.2vw,23px)}
+ .racing .modal-title:before{width:21px;height:15px}
+ .racing #stage .canvas{width:124%!important;margin-left:-12%;margin-top:38px}
+ .rush-view:after{background:linear-gradient(#141329 0 38px,transparent 24%,transparent 94%,#100c2390)}
+ .rush-hud{grid-template-columns:1fr 46% 1fr;top:7px}
+ .rush-track strong,.rush-track span{letter-spacing:0;font-size:clamp(8px,2.54cqw,13px)}
+ .rush-track span{text-transform:none}
+ .rush-meter{height:4px;margin-top:6px}
+ .rush-meter:before,.rush-meter:after{height:8px}
+ .rush-speed{bottom:1%;gap:4px;font-size:9px}
+ .rush-speed b{font-size:17px}
+ .racing .actions{gap:5px;grid-template-columns:1fr 1fr 1.55fr 1.63fr .93fr;margin-top:10px}
+ .racing .actions button{height:51px;gap:4px;font-size:clamp(12px,3.5vw,16px)}
+ .rush-guide{font-size:11px;padding:0 4px;margin-top:10px}
+ .rush-best{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .overlay:has(.racing){padding:0}
+ .modal.racing{border-radius:0;width:100%;max-height:100dvh;height:100dvh;background:#100f20}
+ .racing .modal-head{position:absolute;right:6px;top:4px;z-index:3;padding:0;flex-direction:column-reverse;gap:6px}
+ .racing .modal-head .soundSwitch{margin:0}
+ .racing .game-shell{padding:0;display:flex;align-items:center;justify-content:center;height:100%}
+ .racing .modal-title,.rush-guide{display:none}
+ .racing #stage{width:min(159dvh,calc(100vw - 120px));border-radius:6px}
+ .racing .actions{display:contents}
+ .racing .actions button{position:absolute;z-index:2;width:50px;bottom:6px;height:49px;border-radius:8px;font-size:10px}
+ .racing .actions button:first-child{left:5px}
+ .racing .actions button:nth-child(2){right:5px}
+ .racing .actions button.primary{left:5px;top:5px;flex-direction:column;gap:2px}
+ .racing .actions button:last-child{left:5px;top:61px}
+ .racing #rushNitro{bottom:62px;right:5px;flex-direction:column;gap:0;padding:0 0 5px}
+ .racing #rushNitro svg{height:17px}
+}
+
+@media(max-width:355px){
+ .rush-score b{font-size:16px}
+ .rush-hud{grid-template-columns:1fr 44% 1fr}
+ .rush-score small{font-size:9px}
+ .racing .actions button{font-size:12px}
+}

@@ -408,6 +408,23 @@ const arcadeAudio = (() => {
         tone(out, hz(n), t + i * spacing, 0.25, 0.115, "triangle"),
       );
     switch (name) {
+      case "rushStart":
+        tone(out,68,t,.74,.12,"triangle",210,.07);
+        tone(out,110,t+.14,.56,.07,"triangle",285,.12);
+        break;
+      case "rushBoost":
+        air(out,t,.08,940,.2);
+        tone(out,115,t,.56,.13,"triangle",600,.03);
+        notes([67,74,79,86],.066);
+        break;
+      case "rushPass":
+        air(out,t,.043,650,.18);
+        blip(214,82,.2,.08);
+        break;
+      case "rushHit":
+        air(out,t,.17,330,.19);
+        tone(out,110,t,.42,.26,"triangle",29);
+        break;
       case "ready":
         notes([67, 74, 79]);
         break;
